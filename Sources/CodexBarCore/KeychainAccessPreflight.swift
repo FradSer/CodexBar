@@ -143,7 +143,15 @@ public enum KeychainAccessPreflight {
             // `kSecUseAuthenticationUIFail` is set.
             kSecReturnAttributes as String: true,
         ]
-        KeychainNoUIQuery.apply(to: &query)
+
+        // Use biometric query if recently authenticated
+        if BiometricAuthState.shared.isValid(for: service) {
+            let reason = "Authenticate to access \(service) in Keychain"
+            KeychainBiometricQuery.apply(to: &query, reason: reason)
+        } else {
+            KeychainNoUIQuery.apply(to: &query)
+        }
+
         if let account {
             query[kSecAttrAccount as String] = account
         }

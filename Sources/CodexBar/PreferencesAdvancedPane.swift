@@ -84,6 +84,10 @@ struct AdvancedPane: View {
                     headers manually in Providers.
                     """) {
                         PreferenceToggleRow(
+                            title: "Require Touch ID for Keychain access",
+                            subtitle: "Use biometric authentication instead of clicking OK.",
+                            binding: self.$settings.touchIDEnabled)
+                        PreferenceToggleRow(
                             title: "Disable Keychain access",
                             subtitle: "Prevents any Keychain access while enabled.",
                             binding: self.$settings.debugDisableKeychainAccess)

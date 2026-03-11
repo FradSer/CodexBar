@@ -5,6 +5,7 @@ struct SettingsDefaultsState: Sendable {
     var launchAtLogin: Bool
     var debugMenuEnabled: Bool
     var debugDisableKeychainAccess: Bool
+    var touchIDEnabled: Bool
     var debugFileLoggingEnabled: Bool
     var debugLogLevelRaw: String?
     var debugLoadingPatternRaw: String?

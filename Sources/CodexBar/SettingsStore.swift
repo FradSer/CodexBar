@@ -171,6 +171,7 @@ extension SettingsStore {
             }
             return false
         }()
+        let touchIDEnabled = userDefaults.object(forKey: "touchIDEnabled") as? Bool ?? true
         let debugFileLoggingEnabled = userDefaults.object(forKey: "debugFileLoggingEnabled") as? Bool ?? false
         let debugLogLevelRaw = userDefaults.string(forKey: "debugLogLevel") ?? CodexBarLog.Level.verbose.rawValue
         if userDefaults.string(forKey: "debugLogLevel") == nil {
@@ -229,6 +230,7 @@ extension SettingsStore {
             launchAtLogin: launchAtLogin,
             debugMenuEnabled: debugMenuEnabled,
             debugDisableKeychainAccess: debugDisableKeychainAccess,
+            touchIDEnabled: touchIDEnabled,
             debugFileLoggingEnabled: debugFileLoggingEnabled,
             debugLogLevelRaw: debugLogLevelRaw,
             debugLoadingPatternRaw: debugLoadingPatternRaw,

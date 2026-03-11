@@ -1,10 +1,60 @@
 import AppKit
 import CodexBarCore
+import LocalAuthentication
 import SweetCookieKit
 
 enum KeychainPromptCoordinator {
     private static let promptLock = NSLock()
     private static let log = CodexBarLog.logger(LogCategories.keychainPrompt)
+
+    private static var isTouchIDEnabled: Bool {
+        UserDefaults.standard.object(forKey: "touchIDEnabled") as? Bool ?? true
+    }
+
+    private static func authenticateWithBiometrics(reason: String) async -> Bool {
+        let context = LAContext()
+        var error: NSError?
+
+        guard context.canEvaluatePolicy(.deviceOwnerAuthentication, error: &error) else {
+            self.log.info("Authentication not available, falling back to alert", metadata: ["error": "\(error?.localizedDescription ?? "unknown")"])
+            return false
+        }
+
+        do {
+            let success = try await context.evaluatePolicy(
+                .deviceOwnerAuthentication,
+                localizedReason: reason)
+            self.log.info("Authentication result", metadata: ["success": "\(success)"])
+            return success
+        } catch {
+            self.log.info("Authentication failed", metadata: ["error": "\(error.localizedDescription)"])
+            return false
+        }
+    }
+
+    private static func tryBiometricAuth(reason: String, service: String? = nil) -> Bool {
+        guard self.isTouchIDEnabled else { return false }
+
+        class ResultHolder: @unchecked Sendable {
+            var value: Bool = false
+        }
+        let holder = ResultHolder()
+
+        let semaphore = DispatchSemaphore(value: 0)
+
+        let task = Task { [holder, service] in
+            let result = await self.authenticateWithBiometrics(reason: reason)
+            holder.value = result
+            if result, let service = service {
+                BiometricAuthState.shared.recordAuth(service: service)
+            }
+            semaphore.signal()
+        }
+
+        _ = task
+        semaphore.wait()
+        return holder.value
+    }
 
     static func install() {
         KeychainPromptHandler.handler = { context in
@@ -18,16 +68,30 @@ enum KeychainPromptCoordinator {
     private static func presentKeychainPrompt(_ context: KeychainPromptContext) {
         let (title, message) = self.keychainCopy(for: context)
         self.log.info("Keychain prompt requested", metadata: ["kind": "\(context.kind)"])
+
+        let reason = "Authenticate to access \(context.service) in Keychain"
+        if self.tryBiometricAuth(reason: reason, service: context.service) {
+            self.log.info("Touch ID authentication succeeded, skipping alert")
+            return
+        }
+
         self.presentAlert(title: title, message: message)
     }
 
     private static func presentBrowserCookiePrompt(_ context: BrowserCookieKeychainPromptContext) {
         let title = "Keychain Access Required"
         let message = [
-            "CodexBar will ask macOS Keychain for “\(context.label)” so it can decrypt browser cookies",
+            "CodexBar will ask macOS Keychain for \"\(context.label)\" so it can decrypt browser cookies",
             "and authenticate your account. Click OK to continue.",
         ].joined(separator: " ")
         self.log.info("Browser cookie keychain prompt requested", metadata: ["label": context.label])
+
+        let reason = "Authenticate to access \(context.label) in Keychain"
+        if self.tryBiometricAuth(reason: reason, service: context.label) {
+            self.log.info("Touch ID authentication succeeded, skipping alert")
+            return
+        }
+
         self.presentAlert(title: title, message: message)
     }
 

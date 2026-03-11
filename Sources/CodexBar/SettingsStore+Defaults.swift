@@ -40,6 +40,14 @@ extension SettingsStore {
         }
     }
 
+    var touchIDEnabled: Bool {
+        get { self.defaultsState.touchIDEnabled }
+        set {
+            self.defaultsState.touchIDEnabled = newValue
+            self.userDefaults.set(newValue, forKey: "touchIDEnabled")
+        }
+    }
+
     var debugFileLoggingEnabled: Bool {
         get { self.defaultsState.debugFileLoggingEnabled }
         set {

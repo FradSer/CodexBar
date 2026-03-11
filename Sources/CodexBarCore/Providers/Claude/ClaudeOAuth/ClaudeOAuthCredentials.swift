@@ -632,7 +632,7 @@ public enum ClaudeOAuthCredentialsStore {
             kSecMatchLimit as String: kSecMatchLimitOne,
             kSecReturnAttributes as String: true,
         ]
-        KeychainNoUIQuery.apply(to: &query)
+        KeychainNoUIQuery.applyToKeychainQuery(service: self.claudeKeychainService, query: &query)
 
         let (status, _, durationMs) = ClaudeOAuthKeychainQueryTiming.copyMatching(query)
         if ClaudeOAuthKeychainQueryTiming
@@ -1106,7 +1106,7 @@ public enum ClaudeOAuthCredentialsStore {
             kSecReturnAttributes as String: true,
             kSecReturnPersistentRef as String: true,
         ]
-        KeychainNoUIQuery.apply(to: &query)
+        KeychainNoUIQuery.applyToKeychainQuery(service: self.claudeKeychainService, query: &query)
 
         let (status, result, durationMs) = ClaudeOAuthKeychainQueryTiming.copyMatching(query)
         if ClaudeOAuthKeychainQueryTiming
@@ -1148,7 +1148,7 @@ public enum ClaudeOAuthCredentialsStore {
             kSecReturnAttributes as String: true,
             kSecReturnPersistentRef as String: true,
         ]
-        KeychainNoUIQuery.apply(to: &query)
+        KeychainNoUIQuery.applyToKeychainQuery(service: self.claudeKeychainService, query: &query)
 
         let (status, result, durationMs) = ClaudeOAuthKeychainQueryTiming.copyMatching(query)
         if ClaudeOAuthKeychainQueryTiming
@@ -1188,7 +1188,7 @@ public enum ClaudeOAuthCredentialsStore {
         ]
 
         if !allowKeychainPrompt {
-            KeychainNoUIQuery.apply(to: &query)
+            KeychainNoUIQuery.applyToKeychainQuery(service: self.claudeKeychainService, query: &query)
         }
 
         var result: AnyObject?
@@ -1250,7 +1250,7 @@ public enum ClaudeOAuthCredentialsStore {
         ]
 
         if !allowKeychainPrompt {
-            KeychainNoUIQuery.apply(to: &query)
+            KeychainNoUIQuery.applyToKeychainQuery(service: self.claudeKeychainService, query: &query)
         }
 
         var result: AnyObject?
